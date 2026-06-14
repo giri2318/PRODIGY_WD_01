@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronos — Stopwatch</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 14.5 14.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+      <span class="brand-name">Chronos</span>
+    </div>
+
+    <nav class="sidenav">
+      <button class="snav-btn active" data-tab="stopwatch">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        Stopwatch
+      </button>
+      <button class="snav-btn" data-tab="history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><line x1="12" y1="7" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="15"/></svg>
+        History
+      </button>
+      <button class="snav-btn" data-tab="analytics">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="icon-pill" id="btnSound" title="Toggle sound">
+        <svg id="icSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <svg id="icSoundOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <span id="soundLabel">Sound</span>
+      </button>
+      <button class="icon-pill" id="btnTheme" title="Toggle theme">
+        <svg id="icSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="icMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ── STOPWATCH TAB ── -->
+    <section class="tab active" id="tab-stopwatch">
+
+      <div class="sw-layout">
+
+        <!-- Left: Analog Clock -->
+        <div class="clock-col">
+          <div class="clock-wrap">
+            <canvas id="clockCanvas" width="420" height="420"></canvas>
+            <div class="clock-overlay">
+              <div class="time-digital" id="timeDigital">
+                <span id="dHMS">00:00</span><span class="d-cs">.<span id="dCS">00</span></span>
+              </div>
+              <div class="time-lap-label" id="lapLabel">lap time</div>
+              <div class="time-lap-val"   id="lapVal">00:00.00</div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="controls">
+            <div class="ctrl-group left-ctrl">
+              <div class="ctrl-wrap">
+                <button class="ctrl-btn secondary" id="btnLap" onclick="recordLap()" disabled title="Lap (L)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 8 12 12 14 14"/><path d="M16.24 7.76A6 6 0 0 1 8 18"/></svg>
+                </button>
+                <span class="ctrl-label">Lap</span>
+                <kbd>L</kbd>
+              </div>
+            </div>
+
+            <button class="ctrl-btn primary" id="btnStart" onclick="toggleStart()" title="Start / Pause (Space)">
+              <svg id="icPlay" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+              <svg id="icPause" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+
+            <div class="ctrl-group right-ctrl">
+              <div class="ctrl-wrap">
+                <button class="ctrl-btn secondary" id="btnReset" onclick="resetTimer()" title="Reset (R)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+                </button>
+                <span class="ctrl-label">Reset</span>
+                <kbd>R</kbd>
+              </div>
+            </div>
+          </div>
+
+          <!-- Keyboard hint bar -->
+          <div class="kbd-bar">
+            <span><kbd>Space</kbd> start / pause</span>
+            <span><kbd>L</kbd> lap</span>
+            <span><kbd>R</kbd> reset</span>
+            <span><kbd>E</kbd> export laps</span>
+          </div>
+        </div>
+
+        <!-- Right: Laps + Stats -->
+        <div class="right-col">
+
+          <!-- Stats cards -->
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+              <span class="stat-lbl">best lap</span>
+              <span class="stat-val green" id="sBest">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-lbl">worst lap</span>
+              <span class="stat-val red" id="sWorst">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-lbl">average</span>
+              <span class="stat-val" id="sAvg">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-lbl">total laps</span>
+              <span class="stat-val" id="sCount">0</span>
+            </div>
+          </div>
+
+          <!-- Lap table -->
+          <div class="lap-panel">
+            <div class="lap-panel-head">
+              <span class="panel-title">Lap times</span>
+              <button class="text-btn" id="btnExport" onclick="exportCSV()" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+            <div class="lap-table-wrap">
+              <table class="lap-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Lap time</th>
+                    <th>+/− avg</th>
+                    <th>Total</th>
+                    <th>Bar</th>
+                  </tr>
+                </thead>
+                <tbody id="lapTbody">
+                  <tr class="empty-row" id="emptyRow">
+                    <td colspan="5">Start the stopwatch and hit <kbd>L</kbd> to record a lap</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HISTORY TAB ── -->
+    <section class="tab" id="tab-history">
+      <div class="tab-inner">
+        <h2 class="tab-heading">Session history</h2>
+        <p class="tab-sub">Sessions are saved automatically when you reset.</p>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">No sessions saved yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ANALYTICS TAB ── -->
+    <section class="tab" id="tab-analytics">
+      <div class="tab-inner">
+        <h2 class="tab-heading">Lap analytics</h2>
+        <p class="tab-sub">Visual breakdown of your current session.</p>
+        <div class="chart-area">
+          <canvas id="barChart" height="220"></canvas>
+          <div class="chart-empty" id="chartEmpty">Record at least 2 laps to see the chart.</div>
+        </div>
+        <div class="analytics-stats" id="analyticsStats"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
